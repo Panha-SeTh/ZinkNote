@@ -1,58 +1,53 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zinknote/model/project.dart';
+import 'package:zinknote/model/task.dart';
 import 'package:zinknote/model/task_priority.dart';
-import 'package:zinknote/service/project_service.dart';
 import 'package:zinknote/service/task_service.dart';
 
 void main() {
-  late List<Project> projects;
-  late ProjectService projectService;
+  late List<Task> tasks;
   late TaskService service;
-  late Project project;
 
   setUp(() {
-    projects = [];
-    projectService = ProjectService(projects);
-    service = TaskService(projects);
-    project = projectService.createProject('Course');
+    tasks = [];
+    service = TaskService(tasks);
   });
 
   test('TS-01 task accepts no due date and keeps priority', () {
-    final task = service.createTask(
-      project.id,
-      'Assignment',
-      priority: TaskPriority.high,
-    );
+    final task = service.createTask('Assignment', priority: TaskPriority.high);
     expect(task.dueDate, isNull);
     expect(task.priority, TaskPriority.high);
-    expect(project.tasks, [same(task)]);
+    expect(tasks, [same(task)]);
   });
 
   test('TS-02 blank task title is rejected', () {
-    expect(() => service.createTask(project.id, '  '), throwsArgumentError);
-    expect(project.tasks, isEmpty);
+    expect(() => service.createTask('  '), throwsArgumentError);
+    expect(tasks, isEmpty);
   });
 
-  test('TS-03 unknown project rejects task without mutation', () {
-    expect(() => service.createTask('absent', 'Task'), throwsStateError);
-    expect(project.tasks, isEmpty);
+  test('TS-03 subtask IDs are unique across tasks', () {
+    final a = service.createTask('A');
+    final b = service.createTask('B');
+    expect(a.id, isNot(b.id));
+    final first = service.addSubtask(a.id, 'Step');
+    final second = service.addSubtask(b.id, 'Step');
+    expect(first.id, isNot(second.id));
   });
 
   test('TS-04 valid subtask starts incomplete', () {
-    final task = service.createTask(project.id, 'Task');
+    final task = service.createTask('Task');
     final subtask = service.addSubtask(task.id, 'Step 1');
     expect(subtask.isCompleted, isFalse);
     expect(task.subtasks, [same(subtask)]);
   });
 
   test('TS-05 blank subtask title is rejected', () {
-    final task = service.createTask(project.id, 'Task');
+    final task = service.createTask('Task');
     expect(() => service.addSubtask(task.id, ' '), throwsArgumentError);
     expect(task.subtasks, isEmpty);
   });
 
   test('TS-06 subtask can be completed and reopened', () {
-    final task = service.createTask(project.id, 'Task');
+    final task = service.createTask('Task');
     final subtask = service.addSubtask(task.id, 'Step 1');
     service.setSubtaskCompleted(task.id, subtask.id, true);
     expect(subtask.isCompleted, isTrue);
@@ -61,7 +56,7 @@ void main() {
   });
 
   test('TS-07 missing subtask ID preserves current statuses', () {
-    final task = service.createTask(project.id, 'Task');
+    final task = service.createTask('Task');
     final subtask = service.addSubtask(task.id, 'Step 1');
     expect(
       () => service.setSubtaskCompleted(task.id, 'missing', true),
@@ -71,20 +66,20 @@ void main() {
   });
 
   test('TS-08 task with unfinished subtask cannot be completed', () {
-    final task = service.createTask(project.id, 'Task');
+    final task = service.createTask('Task');
     service.addSubtask(task.id, 'Step 1');
     expect(() => service.setTaskCompleted(task.id, true), throwsStateError);
     expect(task.isCompleted, isFalse);
   });
 
   test('TS-09 task without subtasks can be completed', () {
-    final task = service.createTask(project.id, 'Task');
+    final task = service.createTask('Task');
     service.setTaskCompleted(task.id, true);
     expect(task.isCompleted, isTrue);
   });
 
   test('TS-10 task with finished subtasks can complete and reopen', () {
-    final task = service.createTask(project.id, 'Task');
+    final task = service.createTask('Task');
     final first = service.addSubtask(task.id, 'A');
     final second = service.addSubtask(task.id, 'B');
     service.setSubtaskCompleted(task.id, first.id, true);
@@ -97,7 +92,6 @@ void main() {
 
   test('TS-11 yesterday is overdue when task is incomplete', () {
     final task = service.createTask(
-      project.id,
       'Task',
       dueDate: DateTime(2026, 11, 14, 23, 50),
     );
@@ -107,13 +101,11 @@ void main() {
   test('TS-12 due today, no date, or completed is not overdue', () {
     final today = DateTime(2026, 11, 15, 10);
     final dueToday = service.createTask(
-      project.id,
       'Due today',
       dueDate: DateTime(2026, 11, 15, 1),
     );
-    final undated = service.createTask(project.id, 'Undated');
+    final undated = service.createTask('Undated');
     final completed = service.createTask(
-      project.id,
       'Completed',
       dueDate: DateTime(2026, 11, 12),
     );
@@ -124,7 +116,7 @@ void main() {
   });
 
   test('TS-13 a completed task can gain a new incomplete subtask', () {
-    final task = service.createTask(project.id, 'Task');
+    final task = service.createTask('Task');
     service.setTaskCompleted(task.id, true);
     final subtask = service.addSubtask(task.id, 'New');
     expect(task.subtasks, [same(subtask)]);
@@ -133,7 +125,7 @@ void main() {
   });
 
   test('TS-14 reopening a subtask changes only the selected subtask', () {
-    final task = service.createTask(project.id, 'Task');
+    final task = service.createTask('Task');
     final subtask = service.addSubtask(task.id, 'Step');
     final other = service.addSubtask(task.id, 'Another step');
     service.setSubtaskCompleted(task.id, subtask.id, true);
@@ -147,20 +139,19 @@ void main() {
   });
 
   test('updating a task changes its title, due date, and priority', () {
-    final task = service.createTask(project.id, 'Original');
+    final task = service.createTask('Original');
     final subtask = service.addSubtask(task.id, 'Step');
     service.setSubtaskCompleted(task.id, subtask.id, true);
     service.setTaskCompleted(task.id, true);
     final dueDate = DateTime(2026, 11, 20);
 
     final updated = service.updateTask(
-      project.id,
       task.id,
       '  Revised  ',
       dueDate: dueDate,
       priority: TaskPriority.high,
     );
-    expect(project.tasks, [same(updated)]);
+    expect(tasks, [same(updated)]);
     expect(updated, same(task));
     expect(task.title, 'Revised');
     expect(task.dueDate, dueDate);
@@ -169,7 +160,6 @@ void main() {
     expect(task.subtasks, [same(subtask)]);
 
     service.updateTask(
-      project.id,
       task.id,
       task.title,
       dueDate: null,
@@ -179,13 +169,11 @@ void main() {
   });
 
   test('invalid task edits leave the original details intact', () {
-    final otherProject = projectService.createProject('Other course');
     final dueDate = DateTime(2026, 11, 20);
-    final task = service.createTask(project.id, 'Original', dueDate: dueDate);
+    final task = service.createTask('Original', dueDate: dueDate);
 
     expect(
       () => service.updateTask(
-        project.id,
         task.id,
         '   ',
         dueDate: null,
@@ -195,8 +183,7 @@ void main() {
     );
     expect(
       () => service.updateTask(
-        otherProject.id,
-        task.id,
+        'missing',
         'Revised',
         dueDate: null,
         priority: TaskPriority.high,
@@ -208,34 +195,94 @@ void main() {
     expect(task.priority, TaskPriority.medium);
   });
 
-  test('deleting a task removes it from the project and progress', () {
-    final task = service.createTask(project.id, 'Remove');
-    final retained = service.createTask(project.id, 'Keep');
+  test('deleting a task removes it from the list', () {
+    final task = service.createTask('Remove');
+    final retained = service.createTask('Keep');
     service.setTaskCompleted(task.id, true);
-    expect(projectService.calculateProgress(project.id), 50.0);
 
-    service.deleteTask(project.id, task.id);
-    expect(project.tasks, [same(retained)]);
-    expect(projectService.calculateProgress(project.id), 0.0);
-    final replacement = TaskService(projects).createTask(project.id, 'New');
+    service.deleteTask(task.id);
+    expect(tasks, [same(retained)]);
+    final replacement = TaskService(tasks).createTask('New');
     expect(replacement.id, isNot(task.id));
-    expect(() => service.deleteTask(project.id, task.id), throwsStateError);
-    expect(project.tasks, [same(retained), same(replacement)]);
+    expect(() => service.deleteTask(task.id), throwsStateError);
+    expect(tasks, [same(retained), same(replacement)]);
   });
 
-  test(
-    'deleting a task from the wrong project leaves both projects intact',
-    () {
-      final otherProject = projectService.createProject('Other course');
-      final task = service.createTask(project.id, 'Keep');
-      final otherTask = service.createTask(otherProject.id, 'Also keep');
+  test('only unfinished tasks in priority and date order', () {
+    final low = Task(
+      id: 'low',
+      title: 'Low',
+      priority: TaskPriority.low,
+      dueDate: DateTime(2026, 11, 30),
+    );
+    final medium = Task(id: 'medium', title: 'Medium');
+    final laterHigh = Task(
+      id: 'high-later',
+      title: 'High later',
+      priority: TaskPriority.high,
+      dueDate: DateTime(2026, 12, 5),
+    );
+    final earlierHigh = Task(
+      id: 'high-earlier',
+      title: 'High earlier',
+      priority: TaskPriority.high,
+      dueDate: DateTime(2026, 12, 1),
+    );
+    final done = Task(
+      id: 'done',
+      title: 'Done',
+      priority: TaskPriority.high,
+      isCompleted: true,
+    );
+    tasks.addAll([medium, laterHigh, earlierHigh, done]);
+    tasks.add(low);
+    expect(service.getPriorityTasks(), [earlierHigh, laterHigh, medium, low]);
+  });
 
-      expect(
-        () => service.deleteTask(otherProject.id, task.id),
-        throwsStateError,
-      );
-      expect(project.tasks, [same(task)]);
-      expect(otherProject.tasks, [same(otherTask)]);
-    },
-  );
+  test('undated tasks are last and empty list is safe', () {
+    expect(service.getPriorityTasks(), isEmpty);
+    final noDate = Task(
+      id: 'undated',
+      title: 'No due',
+      priority: TaskPriority.low,
+    );
+    final dated = Task(
+      id: 'dated',
+      title: 'Dated',
+      priority: TaskPriority.low,
+      dueDate: DateTime(2026, 11, 30),
+    );
+    tasks.addAll([noDate, dated]);
+    expect(service.getPriorityTasks(), [dated, noDate]);
+    dated.isCompleted = true;
+    noDate.isCompleted = true;
+    expect(service.getPriorityTasks(), isEmpty);
+  });
+
+  test('priorities reflect task service changes', () {
+    final review = service.createTask('Review notes');
+    final assignment = service.createTask(
+      'Assignment',
+      priority: TaskPriority.low,
+    );
+    expect(service.getPriorityTasks(), [review, assignment]);
+
+    service.updateTask(
+      assignment.id,
+      'Submit assignment',
+      dueDate: DateTime(2026, 12, 1),
+      priority: TaskPriority.high,
+    );
+    expect(service.getPriorityTasks(), [assignment, review]);
+
+    final draft = service.addSubtask(assignment.id, 'Finish draft');
+    expect(
+      () => service.setTaskCompleted(assignment.id, true),
+      throwsStateError,
+    );
+
+    service.setSubtaskCompleted(assignment.id, draft.id, true);
+    service.setTaskCompleted(assignment.id, true);
+    expect(service.getPriorityTasks(), [review]);
+  });
 }
