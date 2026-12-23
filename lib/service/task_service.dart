@@ -1,22 +1,18 @@
-import '../model/project.dart';
 import '../model/subtask.dart';
 import '../model/task.dart';
 import '../model/task_priority.dart';
 
-///services share the same `List<Project>` to work on the same in-memory data.
 class TaskService {
   static int _nextTaskNumber = 1;
-  final List<Project> projects;
+  final List<Task> tasks;
 
-  TaskService(this.projects);
+  TaskService(this.tasks);
 
   Task createTask(
-    String projectId,
     String title, {
     DateTime? dueDate,
     TaskPriority priority = TaskPriority.medium,
   }) {
-    final project = _projectOrThrow(projectId);
     final validTitle = _requireNonBlank(title, 'Task title');
     final task = Task(
       id: _unusedTaskId(),
@@ -24,30 +20,26 @@ class TaskService {
       dueDate: dueDate,
       priority: priority,
     );
-    project.addTask(task);
+    tasks.add(task);
     return task;
   }
 
-  ///replaces the task details, pass null to clear its due date.
   Task updateTask(
-    String projectId,
     String taskId,
     String title, {
     required DateTime? dueDate,
     required TaskPriority priority,
   }) {
-    final project = _projectOrThrow(projectId);
-    final task = _projectTaskOrThrow(project, taskId);
+    final task = _taskOrThrow(taskId);
     task.title = _requireNonBlank(title, 'Task title');
     task.dueDate = dueDate;
     task.priority = priority;
     return task;
   }
 
-  void deleteTask(String projectId, String taskId) {
-    final project = _projectOrThrow(projectId);
-    final task = _projectTaskOrThrow(project, taskId);
-    project.tasks.remove(task);
+  void deleteTask(String taskId) {
+    final task = _taskOrThrow(taskId);
+    tasks.remove(task);
   }
 
   Subtask addSubtask(String taskId, String title) {
@@ -81,7 +73,6 @@ class TaskService {
     task.isCompleted = value;
   }
 
-  //compare calendar dates not hours/minutes.
   bool isOverdue(Task task, DateTime referenceDate) {
     if (task.isCompleted || task.dueDate == null) return false;
     final due = task.dueDate!;
@@ -94,31 +85,29 @@ class TaskService {
     return dueDay.isBefore(today);
   }
 
-  Project _projectOrThrow(String id) {
-    for (final project in projects) {
-      if (project.id == id) return project;
-    }
-    throw StateError('Project not found: $id');
-  }
-
-  Task _projectTaskOrThrow(Project project, String id) {
-    final task = project.findTask(id);
-    if (task == null) throw StateError('Task not found: $id');
-    return task;
+  List<Task> getPriorityTasks() {
+    final result = tasks.where((task) => !task.isCompleted).toList();
+    result.sort((a, b) {
+      final byPriority = b.priority.index.compareTo(a.priority.index);
+      if (byPriority != 0) return byPriority;
+      if (a.dueDate == null && b.dueDate == null) return 0;
+      if (a.dueDate == null) return 1;
+      if (b.dueDate == null) return -1;
+      return a.dueDate!.compareTo(b.dueDate!);
+    });
+    return result;
   }
 
   Task _taskOrThrow(String id) {
-    for (final project in projects) {
-      final task = project.findTask(id);
-      if (task != null) return task;
+    for (final task in tasks) {
+      if (task.id == id) return task;
     }
     throw StateError('Task not found: $id');
   }
 
   String _unusedTaskId() {
-    //avoid reusing generated task IDs after deletion.
     var id = 'task-${_nextTaskNumber++}';
-    while (projects.any((project) => project.findTask(id) != null)) {
+    while (tasks.any((task) => task.id == id)) {
       id = 'task-${_nextTaskNumber++}';
     }
     return id;
@@ -126,11 +115,8 @@ class TaskService {
 
   String _unusedSubtaskId() {
     var number = 1;
-    while (projects.any(
-      (project) => project.tasks.any(
-        (task) =>
-            task.subtasks.any((subtask) => subtask.id == 'subtask-$number'),
-      ),
+    while (tasks.any(
+      (task) => task.subtasks.any((subtask) => subtask.id == 'subtask-$number'),
     )) {
       number++;
     }
