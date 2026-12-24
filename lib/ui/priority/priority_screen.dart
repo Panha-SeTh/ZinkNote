@@ -8,13 +8,8 @@ import 'package:zinknote/ui/tasks/task_tile.dart';
 
 class PriorityScreen extends StatefulWidget {
   final TaskService service;
-  final void Function() onChanged;
 
-  const PriorityScreen({
-    super.key,
-    required this.service,
-    required this.onChanged,
-  });
+  const PriorityScreen({super.key, required this.service});
   @override
   State<PriorityScreen> createState() {
     return _PriorityScreenState();
@@ -24,6 +19,10 @@ class PriorityScreen extends StatefulWidget {
 class _PriorityScreenState extends State<PriorityScreen> {
   bool searching = false;
   String query = '';
+
+  void refreshTasks() {
+    setState(() {});
+  }
 
   void onSearchPressed() {
     setState(() {
@@ -43,19 +42,23 @@ class _PriorityScreenState extends State<PriorityScreen> {
       children: [
         Row(
           children: [
-            PriorityBadge(priority: priority),
+            PriorityBadge(priority: priority, large: true),
             const Spacer(),
-            Text(group.length == 1 ? '1 task' : '${group.length} tasks'),
+            Text(
+              group.length == 1 ? '1 task' : '${group.length} tasks',
+              style: const TextStyle(color: Color(0xFF506D86), fontSize: 15),
+            ),
           ],
         ),
+        const SizedBox(height: 6),
         for (Task task in group)
           TaskTile(
             task: task,
             service: widget.service,
-            onChanged: widget.onChanged,
+            onChanged: refreshTasks,
             showPriority: false,
           ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 42),
       ],
     );
   }
@@ -78,26 +81,35 @@ class _PriorityScreenState extends State<PriorityScreen> {
     }
     int count = high.length + medium.length + low.length;
     return Scaffold(
-      backgroundColor: Colors.grey[50]!,
+      backgroundColor: const Color(0xFFF9FBFD),
       appBar: AppBar(
-        backgroundColor: Colors.grey[50]!,
-        title: Text(
+        backgroundColor: const Color(0xFFF9FBFD),
+        foregroundColor: const Color(0xFF173B58),
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        toolbarHeight: 64,
+        titleSpacing: 14,
+        title: const Text(
           'Priority',
-          style: TextStyle(color: Colors.blueGrey[900]!, fontSize: 28),
+          style: TextStyle(fontSize: 34, fontWeight: FontWeight.w400),
         ),
         actions: [
           IconButton(
             onPressed: onSearchPressed,
+            tooltip: searching ? 'Close search' : 'Search tasks',
+            iconSize: 30,
             icon: Icon(searching ? Icons.close : Icons.search),
           ),
+          const SizedBox(width: 6),
         ],
       ),
+
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
         children: [
           Text(
             count == 1 ? '1 open task' : '$count open tasks',
-            style: TextStyle(color: Colors.blueGrey[700]!),
+            style: const TextStyle(color: Color(0xFF506D86), fontSize: 16),
           ),
           const SizedBox(height: 24),
           if (searching)
@@ -123,7 +135,7 @@ class _PriorityScreenState extends State<PriorityScreen> {
                     ? 'No open tasks. Create one in Tasks.'
                     : 'No open tasks match your search.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.blueGrey[700]!, fontSize: 16),
+                style: TextStyle(color: const Color(0xFF506D86), fontSize: 16),
               ),
             ),
           if (high.isNotEmpty) priorityGroup(TaskPriority.high, high),

@@ -1,57 +1,98 @@
-import 'package:flutter/material.dart';
+//seth
+import 'package:material_ui/material_ui.dart';
+import 'package:zinknote/service/note_service.dart';
+import 'package:zinknote/service/task_service.dart';
 
-import '../service/note_service.dart';
-import '../service/task_service.dart';
-import 'notes/notes_screen.dart';
-import 'priority/priority_screen.dart';
-import 'tasks/tasks_screen.dart';
+import 'package:zinknote/ui/notes/notes_screen.dart';
+import 'package:zinknote/ui/tasks/tasks_screen.dart';
+import 'package:zinknote/ui/priority/priority_screen.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-
+class Home extends StatefulWidget {
+  const Home({super.key});
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<Home> createState() {
+    return _HomeState();
+  }
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeState extends State<Home> {
   final NoteService notes = NoteService([]);
   final TaskService tasks = TaskService([]);
   int selectedIndex = 0;
 
-  void refresh() => setState(() {});
+  void onTabSelected(int index) {
+    setState(() {
+      selectedIndex = index;
+    });
+  }
+
+  Widget navigationItem(int index, String title, IconData icon) {
+    final selected = index == selectedIndex;
+    final color = selected ? Colors.white : const Color(0xFF506D86);
+    return Flexible(
+      child: Semantics(
+        selected: selected,
+        child: TextButton(
+          onPressed: () => onTabSelected(index),
+          style: TextButton.styleFrom(
+            backgroundColor: selected
+                ? const Color(0xFF11678F)
+                : Colors.transparent,
+            foregroundColor: color,
+            minimumSize: const Size(100, 56),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 24, color: color),
+              const SizedBox(height: 4),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      NotesScreen(service: notes, onChanged: refresh),
-      TasksScreen(service: tasks, onChanged: refresh),
-      PriorityScreen(service: tasks, onChanged: refresh),
+    List<Widget> pages = [
+      NotesScreen(service: notes),
+      TasksScreen(service: tasks),
+      PriorityScreen(service: tasks),
     ];
-
     return Scaffold(
+      backgroundColor: const Color(0xFFF9FBFD),
       body: pages[selectedIndex],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => selectedIndex = index);
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.note_outlined),
-            selectedIcon: Icon(Icons.note),
-            label: 'Notes',
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Color(0xFFF9FBFD),
+          border: Border(top: BorderSide(color: Color(0xFFDCE8F1))),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                navigationItem(0, 'Notes', Icons.article_outlined),
+                navigationItem(1, 'Tasks', Icons.check_circle_outline),
+                navigationItem(2, 'Priority', Icons.outlined_flag),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.check_box_outlined),
-            selectedIcon: Icon(Icons.check_box),
-            label: 'Tasks',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.flag_outlined),
-            selectedIcon: Icon(Icons.flag),
-            label: 'Priority',
-          ),
-        ],
+        ),
       ),
     );
   }

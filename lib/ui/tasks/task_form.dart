@@ -126,7 +126,7 @@ class _TaskFormState extends State<TaskForm> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
         children: [
           Text(
             widget.task == null ? 'New task' : 'Edit task',

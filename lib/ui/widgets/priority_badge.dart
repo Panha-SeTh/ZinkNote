@@ -14,31 +14,35 @@ String priorityName(TaskPriority priority) {
 
 Color priorityColor(TaskPriority priority) {
   if (priority == TaskPriority.high) {
-    return Colors.pink[700]!;
+    return const Color(0xFFC82F55);
   }
   if (priority == TaskPriority.medium) {
-    return Colors.orange[900]!;
+    return const Color(0xFFB45300);
   }
-  return Colors.lightBlue[900]!;
+  return const Color(0xFF11678F);
 }
 
 class PriorityBadge extends StatelessWidget {
   final TaskPriority priority;
-  const PriorityBadge({super.key, required this.priority});
+  final bool large;
+  const PriorityBadge({super.key, required this.priority, this.large = false});
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: large ? 16 : 12,
+        vertical: large ? 5 : 3,
+      ),
       decoration: BoxDecoration(
         color: priorityColor(priority),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         priorityName(priority),
         style: TextStyle(
           color: Colors.white,
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          fontSize: large ? 16 : 13,
         ),
       ),
     );

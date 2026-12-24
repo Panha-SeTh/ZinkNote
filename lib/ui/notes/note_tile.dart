@@ -1,79 +1,74 @@
-import 'package:flutter/material.dart';
-
-import '../../model/note.dart';
+//seth
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zinknote/model/note.dart';
 
 class NoteTile extends StatelessWidget {
-  const NoteTile({
-    super.key,
-    required this.note,
-    required this.onTap,
-    required this.onDelete,
-  });
-
   final Note note;
-  final VoidCallback onTap;
-  final VoidCallback onDelete;
-
-  static const Color navy = Color(0xFF102F47);
-  static const Color border = Color(0xFFDCE7EF);
+  final void Function() onTap;
+  const NoteTile({super.key, required this.note, required this.onTap});
+  String dateLabel(BuildContext context) {
+    final now = DateTime.now();
+    final date = note.updatedAt.toLocal();
+    if (DateUtils.isSameDay(date, now)) {
+      return 'Today  ·  ${TimeOfDay.fromDateTime(date).format(context)}';
+    }
+    if (DateUtils.isSameDay(date, DateTime(now.year, now.month, now.day - 1))) {
+      return 'Yesterday';
+    }
+    return DateFormat(date.year == now.year ? 'd MMM' : 'd MMM y').format(date);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 132,
-      child: Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: border),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        note.title.isEmpty ? 'Untitled' : note.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: navy,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Delete note',
-                      onPressed: onDelete,
-                      icon: const Icon(Icons.delete_outline, color: navy),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Expanded(
-                  child: Text(
-                    note.body,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF476377),
-                      fontSize: 14,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 13),
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+          side: const BorderSide(color: Color(0xFFDCE8F1)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              note.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF173B58),
+                fontWeight: FontWeight.w500,
+                fontSize: 20,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              note.body.trim().isEmpty
+                  ? 'No additional text'
+                  : note.body.trim(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                color: Color(0xFF506D86),
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              dateLabel(context),
+              style: const TextStyle(
+                color: Color(0xFF506D86),
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ],
         ),
       ),
     );

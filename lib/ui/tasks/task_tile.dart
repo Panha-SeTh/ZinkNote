@@ -43,61 +43,105 @@ class TaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    DateTime? date = task.dueDate;
-    bool overdue = service.isOverdue(task, DateTime.now());
+    final date = task.dueDate;
+    final overdue = service.isOverdue(task, DateTime.now());
+    final count = task.subtasks.length;
     return Column(
       children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: IconButton(
-            onPressed: () => onToggleTask(context),
-            icon: Icon(
-              task.isCompleted
-                  ? Icons.check_circle
-                  : Icons.radio_button_unchecked,
-              color: Colors.lightBlue[900]!,
-            ),
-          ),
-          title: Text(
-            task.title,
-            maxLines: 2,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w500,
-              decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-              color: task.isCompleted
-                  ? Colors.blueGrey[700]!
-                  : Colors.blueGrey[900]!,
-            ),
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Column(
+        InkWell(
+          onTap: () => onOpenTask(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (showPriority) PriorityBadge(priority: task.priority),
-                Text(
-                  date == null ? 'No due date' : taskDateLabel(context, date),
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: overdue ? Colors.red[700]! : Colors.blueGrey[700]!,
+                IconButton(
+                  tooltip: task.isCompleted ? 'Reopen task' : 'Mark complete',
+                  onPressed: () => onToggleTask(context),
+                  alignment: Alignment.topLeft,
+                  padding: const EdgeInsets.only(left: 4, top: 2),
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 48,
+                  ),
+                  icon: Icon(
+                    task.isCompleted
+                        ? Icons.check_circle
+                        : Icons.radio_button_unchecked,
+                    color: task.isCompleted
+                        ? const Color(0xFF11678F)
+                        : const Color(0xFF7995AD),
                   ),
                 ),
-                if (task.subtasks.isNotEmpty)
-                  Text(
-                    'Subtasks  ${countCompletedSubtasks(task)}/${task.subtasks.length}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.blueGrey[700]!,
-                    ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        task.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 19,
+                          decoration: task.isCompleted
+                              ? TextDecoration.lineThrough
+                              : null,
+                          color: task.isCompleted
+                              ? const Color(0xFF506D86)
+                              : const Color(0xFF173B58),
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (showPriority)
+                            PriorityBadge(priority: task.priority),
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: date == null
+                                      ? 'No due date'
+                                      : taskDateLabel(date),
+                                  style: overdue
+                                      ? const TextStyle(
+                                          color: Color(0xFFC82F55),
+                                        )
+                                      : null,
+                                ),
+                                if (count > 0)
+                                  TextSpan(
+                                    text:
+                                        '  ·  ${task.completedSubtasks} of $count ${count == 1 ? 'subtask' : 'subtasks'}',
+                                  ),
+                              ],
+                            ),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: Color(0xFF506D86),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Icon(Icons.chevron_right, color: Color(0xFF506D86)),
+                ),
               ],
             ),
           ),
-          trailing: Icon(Icons.chevron_right),
-          onTap: () => onOpenTask(context),
         ),
-        Divider(height: 1, color: Colors.blueGrey[100]!),
+        Divider(
+          height: 1,
+          indent: showPriority ? 40 : 0,
+          color: const Color(0xFFDCE8F1),
+        ),
       ],
     );
   }

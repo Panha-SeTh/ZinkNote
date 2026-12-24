@@ -1,42 +1,68 @@
-import 'package:flutter/material.dart';
+//seth
+import 'package:material_ui/material_ui.dart';
 
-Future<bool> confirmDelete(BuildContext context, String title) async {
-  const navy = Color(0xFF102F47);
-  const danger = Color(0xFFB42318);
-
-  final result = await showDialog<bool>(
+void showPrompt(BuildContext context, String title, String message) {
+  showDialog(
     context: context,
-    builder: (dialogContext) {
+    builder: (BuildContext context) {
       return AlertDialog(
         backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text(
-          'Delete item?',
-          style: TextStyle(color: navy, fontWeight: FontWeight.w600),
-        ),
-        content: Text(
-          'Remove "$title"? This cannot be undone.',
-          style: const TextStyle(color: navy),
-        ),
+        title: Text(title),
+        content: Text(message),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel', style: TextStyle(color: navy)),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: danger,
-              foregroundColor: Colors.white,
-              elevation: 0,
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.lightBlue[200]!,
+                foregroundColor: Colors.blueGrey[900]!,
+              ),
+              onPressed: () => Navigator.pop(context),
+              child: Text('OK'),
             ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete'),
           ),
         ],
       );
     },
   );
+}
 
-  return result ?? false;
+Future<bool> confirmDelete(
+  BuildContext context,
+  String title, {
+  String? item,
+}) async {
+  String message = 'You will lose this draft.';
+  if (item != null) {
+    message = 'Delete "$item" permanently?';
+  }
+  bool? result = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.lightBlue[50]!,
+              foregroundColor: Colors.blueGrey[900]!,
+            ),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red[700]!,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('Delete'),
+          ),
+        ],
+      );
+    },
+  );
+  return result == true;
 }

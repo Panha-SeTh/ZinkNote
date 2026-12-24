@@ -1,4 +1,5 @@
 //ketana
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zinknote/model/task.dart';
 import 'package:zinknote/service/task_service.dart';
@@ -7,7 +8,7 @@ import 'package:zinknote/ui/widgets/priority_badge.dart';
 import 'package:zinknote/ui/tasks/task_form.dart';
 import 'package:zinknote/ui/tasks/subtask_tile.dart';
 
-String taskDateLabel(BuildContext context, DateTime day) {
+String taskDateLabel(DateTime day) {
   DateTime today = DateTime.now();
   if (DateUtils.isSameDay(day, today)) {
     return 'Today';
@@ -18,21 +19,7 @@ String taskDateLabel(BuildContext context, DateTime day) {
   )) {
     return 'Tomorrow';
   }
-  String date = MaterialLocalizations.of(context).formatMediumDate(day);
-  if (day.year != today.year) {
-    return '$date ${day.year}';
-  }
-  return date;
-}
-
-int countCompletedSubtasks(Task task) {
-  int count = 0;
-  for (final subtask in task.subtasks) {
-    if (subtask.isCompleted) {
-      count++;
-    }
-  }
-  return count;
+  return DateFormat(day.year == today.year ? 'd MMM' : 'd MMM y').format(day);
 }
 
 class TaskDetails extends StatefulWidget {
@@ -74,7 +61,11 @@ class _TaskDetailsState extends State<TaskDetails> {
   }
 
   Future<void> onDeleteTask() async {
-    bool confirmed = await confirmDelete(context, 'Delete "${task.title}"?');
+    bool confirmed = await confirmDelete(
+      context,
+      'Delete task?',
+      item: task.title,
+    );
     if (!mounted || !confirmed) {
       return;
     }
@@ -98,7 +89,7 @@ class _TaskDetailsState extends State<TaskDetails> {
   void onToggleTask() {
     bool completing = !task.isCompleted;
     if (completing && task.hasIncompleteSubtasks()) {
-      int remaining = task.subtasks.length - countCompletedSubtasks(task);
+      int remaining = task.subtasks.length - task.completedSubtasks;
       setState(() {
         warning = remaining == 1
             ? 'Finish the remaining subtask before completing this task.'
@@ -112,7 +103,7 @@ class _TaskDetailsState extends State<TaskDetails> {
 
   @override
   Widget build(BuildContext context) {
-    int count = countCompletedSubtasks(task);
+    int count = task.completedSubtasks;
     return Scaffold(
       backgroundColor: Colors.grey[50]!,
       appBar: AppBar(
@@ -135,7 +126,7 @@ class _TaskDetailsState extends State<TaskDetails> {
       bottomNavigationBar: warning == null
           ? null
           : Container(
-              margin: const EdgeInsets.all(22),
+              margin: const EdgeInsets.fromLTRB(22, 8, 22, 18),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.red[700]!,
@@ -173,7 +164,7 @@ class _TaskDetailsState extends State<TaskDetails> {
               Text(
                 task.dueDate == null
                     ? 'No due date'
-                    : 'Due ${taskDateLabel(context, task.dueDate!)}',
+                    : 'Due ${taskDateLabel(task.dueDate!)}',
                 style: TextStyle(
                   fontSize: 14,
                   color: widget.service.isOverdue(task, DateTime.now())

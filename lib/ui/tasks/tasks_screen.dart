@@ -1,4 +1,5 @@
 //ketana
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zinknote/service/task_service.dart';
 import 'package:zinknote/model/task.dart';
@@ -7,13 +8,8 @@ import 'package:zinknote/ui/tasks/task_form.dart';
 
 class TasksScreen extends StatefulWidget {
   final TaskService service;
-  final void Function() onChanged;
 
-  const TasksScreen({
-    super.key,
-    required this.service,
-    required this.onChanged,
-  });
+  const TasksScreen({super.key, required this.service});
   @override
   State<TasksScreen> createState() {
     return _TasksScreenState();
@@ -24,6 +20,10 @@ class _TasksScreenState extends State<TasksScreen> {
   bool showCompleted = false;
   bool searching = false;
   String query = '';
+
+  void refreshTasks() {
+    setState(() {});
+  }
 
   void onSearchPressed() {
     setState(() {
@@ -49,7 +49,6 @@ class _TasksScreenState extends State<TasksScreen> {
     if (!mounted || saved != true) {
       return;
     }
-    widget.onChanged();
     setState(() {
       query = '';
       searching = false;
@@ -77,35 +76,46 @@ class _TasksScreenState extends State<TasksScreen> {
     }
     double progress = allTasks.isEmpty ? 0 : completedCount / allTasks.length;
     return Scaffold(
-      backgroundColor: Colors.grey[50]!,
+      backgroundColor: const Color(0xFFF9FBFD),
       appBar: AppBar(
-        backgroundColor: Colors.grey[50]!,
-        title: Text(
+        backgroundColor: const Color(0xFFF9FBFD),
+        foregroundColor: const Color(0xFF173B58),
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        toolbarHeight: 64,
+        titleSpacing: 14,
+        title: const Text(
           'Tasks',
-          style: TextStyle(color: Colors.blueGrey[900]!, fontSize: 28),
+          style: TextStyle(fontSize: 34, fontWeight: FontWeight.w400),
         ),
         actions: [
           IconButton(
             onPressed: onSearchPressed,
+            tooltip: searching ? 'Close search' : 'Search tasks',
+            iconSize: 30,
             icon: Icon(searching ? Icons.close : Icons.search),
           ),
-          ElevatedButton(
-            onPressed: onCreateTask,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.lightBlue[200]!,
-              foregroundColor: Colors.blueGrey[900]!,
-            ),
-            child: Text('New task'),
-          ),
-          SizedBox(width: 12),
+          const SizedBox(width: 6),
         ],
       ),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: FloatingActionButton(
+          tooltip: 'New task',
+          onPressed: onCreateTask,
+          backgroundColor: const Color(0xFF86CFEF),
+          foregroundColor: const Color(0xFF173B58),
+          elevation: 0,
+          shape: const CircleBorder(),
+          child: const Icon(Icons.add, size: 32),
+        ),
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 96),
         children: [
           Text(
-            MaterialLocalizations.of(context).formatFullDate(DateTime.now()),
-            style: TextStyle(color: Colors.blueGrey[700]!),
+            DateFormat('EEEE, d MMMM').format(DateTime.now()),
+            style: const TextStyle(color: Color(0xFF506D86), fontSize: 16),
           ),
           const SizedBox(height: 24),
           if (searching)
@@ -127,7 +137,7 @@ class _TasksScreenState extends State<TasksScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               decoration: BoxDecoration(
-                color: Colors.lightBlue[50]!,
+                color: const Color(0xFFE2F4FC),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
@@ -136,19 +146,19 @@ class _TasksScreenState extends State<TasksScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          '$completedCount of ${allTasks.length} complete',
+                          '$completedCount of ${allTasks.length} ${allTasks.length == 1 ? 'task' : 'tasks'} done',
                           style: TextStyle(
-                            fontSize: 17,
+                            fontSize: 18,
                             fontWeight: FontWeight.w500,
-                            color: Colors.blueGrey[900]!,
+                            color: const Color(0xFF173B58),
                           ),
                         ),
                       ),
                       Text(
                         '${(progress * 100).round()}%',
                         style: TextStyle(
-                          color: Colors.lightBlue[900]!,
-                          fontSize: 17,
+                          color: const Color(0xFF11678F),
+                          fontSize: 18,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -156,11 +166,11 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                   const SizedBox(height: 16),
                   LinearProgressIndicator(
-                    color: Colors.lightBlue[900]!,
+                    color: const Color(0xFF11678F),
                     value: progress,
                     backgroundColor: Colors.white,
                     minHeight: 8,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ],
               ),
@@ -171,36 +181,53 @@ class _TasksScreenState extends State<TasksScreen> {
               padding: const EdgeInsets.symmetric(vertical: 58),
               child: Text(
                 query.isEmpty
-                    ? 'Tap New task to get started.'
+                    ? 'Tap + to add a task.'
                     : 'No tasks match your search.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.blueGrey[700]!, fontSize: 16),
+                style: TextStyle(color: const Color(0xFF506D86), fontSize: 16),
               ),
             ),
           for (final task in openTasks)
             TaskTile(
               task: task,
               service: widget.service,
-              onChanged: widget.onChanged,
+              onChanged: refreshTasks,
             ),
           if (completedTasks.isNotEmpty)
-            ListTile(
-              title: Text('Completed (${completedTasks.length})'),
-              trailing: Icon(
-                showCompleted ? Icons.expand_less : Icons.expand_more,
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF506D86),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 2,
+                    vertical: 16,
+                  ),
+                ),
+                iconAlignment: IconAlignment.end,
+                icon: Icon(
+                  showCompleted ? Icons.expand_less : Icons.expand_more,
+                ),
+                label: Text(
+                  'Completed  (${completedTasks.length})',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                onPressed: () {
+                  setState(() {
+                    showCompleted = !showCompleted;
+                  });
+                },
               ),
-              onTap: () {
-                setState(() {
-                  showCompleted = !showCompleted;
-                });
-              },
             ),
           if (showCompleted)
             for (final task in completedTasks)
               TaskTile(
                 task: task,
                 service: widget.service,
-                onChanged: widget.onChanged,
+                onChanged: refreshTasks,
               ),
         ],
       ),
