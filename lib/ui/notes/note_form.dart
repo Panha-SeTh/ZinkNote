@@ -81,24 +81,30 @@ class _NoteFormState extends State<NoteForm> {
         : MaterialLocalizations.of(context).formatMediumDate(timestamp);
     String time = TimeOfDay.fromDateTime(timestamp).format(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FBFD),
+      backgroundColor: Colors.grey[50]!,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF9FBFD),
+        backgroundColor: Colors.grey[50]!,
         scrolledUnderElevation: 0,
-        leadingWidth: 104,
-        leading: TextButton.icon(
-          onPressed: () => Navigator.maybePop(context),
-          style: TextButton.styleFrom(foregroundColor: const Color(0xFF11678F)),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-          label: const Text(
-            'Notes',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+        leadingWidth: 150,
+        leading: Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => Navigator.maybePop(context),
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.lightBlue[900]!,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+            ),
+            icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+            label: const Text(
+              'Notes',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+            ),
           ),
         ),
         actions: [
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF11678F),
+              foregroundColor: Colors.lightBlue[900]!,
             ),
             onPressed: () => onSaveNote(),
             child: const Text(
@@ -110,8 +116,8 @@ class _NoteFormState extends State<NoteForm> {
         ],
       ),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Color(0xFFDCE8F1))),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: Colors.blueGrey[100]!)),
         ),
         child: SafeArea(
           top: false,
@@ -125,15 +131,15 @@ class _NoteFormState extends State<NoteForm> {
                       ? 'Discard draft'
                       : 'Delete note',
                   onPressed: onDeleteNote,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline,
-                    color: Color(0xFF506D86),
+                    color: Colors.blueGrey[600]!,
                   ),
                 ),
                 IconButton(
                   tooltip: 'Save and write another note',
                   onPressed: () => onSaveNote(compose: true),
-                  icon: const Icon(Icons.edit_square, color: Color(0xFF11678F)),
+                  icon: Icon(Icons.edit_square, color: Colors.lightBlue[900]!),
                 ),
               ],
             ),
@@ -146,15 +152,15 @@ class _NoteFormState extends State<NoteForm> {
           children: [
             Text(
               '$date at $time',
-              style: TextStyle(fontSize: 16, color: const Color(0xFF506D86)),
+              style: TextStyle(fontSize: 16, color: Colors.blueGrey[600]!),
             ),
             const SizedBox(height: 18),
             TextField(
-              cursorColor: const Color(0xFF11678F),
+              cursorColor: Colors.lightBlue[900]!,
               controller: title,
               style: TextStyle(
                 fontSize: 31,
-                color: const Color(0xFF173B58),
+                color: Colors.blueGrey[900]!,
                 fontWeight: FontWeight.w400,
               ),
               autofocus: currentNote == null,
@@ -165,12 +171,12 @@ class _NoteFormState extends State<NoteForm> {
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 isCollapsed: true,
-                hintStyle: TextStyle(color: const Color(0xFF506D86)),
+                hintStyle: TextStyle(color: Colors.blueGrey[600]!),
               ),
             ),
             const SizedBox(height: 20),
             TextField(
-              cursorColor: const Color(0xFF11678F),
+              cursorColor: Colors.lightBlue[900]!,
               controller: body,
               minLines: 16,
               maxLines: null,
@@ -178,7 +184,7 @@ class _NoteFormState extends State<NoteForm> {
               style: TextStyle(
                 fontSize: 18,
                 height: 1.65,
-                color: const Color(0xFF173B58),
+                color: Colors.blueGrey[900]!,
               ),
               decoration: InputDecoration(
                 hintText: 'Start typing…',
@@ -186,7 +192,7 @@ class _NoteFormState extends State<NoteForm> {
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 isCollapsed: true,
-                hintStyle: TextStyle(color: const Color(0xFF506D86)),
+                hintStyle: TextStyle(color: Colors.blueGrey[600]!),
               ),
             ),
           ],

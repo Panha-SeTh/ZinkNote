@@ -28,7 +28,7 @@ class _HomeState extends State<Home> {
 
   Widget navigationItem(int index, String title, IconData icon) {
     final selected = index == selectedIndex;
-    final color = selected ? Colors.white : const Color(0xFF506D86);
+    final color = selected ? Colors.white : Colors.blueGrey[600]!;
     return Flexible(
       child: Semantics(
         selected: selected,
@@ -36,7 +36,7 @@ class _HomeState extends State<Home> {
           onPressed: () => onTabSelected(index),
           style: TextButton.styleFrom(
             backgroundColor: selected
-                ? const Color(0xFF11678F)
+                ? Colors.lightBlue[900]!
                 : Colors.transparent,
             foregroundColor: color,
             minimumSize: const Size(100, 56),
@@ -72,12 +72,12 @@ class _HomeState extends State<Home> {
       PriorityScreen(service: tasks),
     ];
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FBFD),
+      backgroundColor: Colors.grey[50]!,
       body: pages[selectedIndex],
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Color(0xFFF9FBFD),
-          border: Border(top: BorderSide(color: Color(0xFFDCE8F1))),
+        decoration: BoxDecoration(
+          color: Colors.grey[50]!,
+          border: Border(top: BorderSide(color: Colors.blueGrey[100]!)),
         ),
         child: SafeArea(
           top: false,

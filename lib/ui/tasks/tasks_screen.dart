@@ -76,10 +76,10 @@ class _TasksScreenState extends State<TasksScreen> {
     }
     double progress = allTasks.isEmpty ? 0 : completedCount / allTasks.length;
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FBFD),
+      backgroundColor: Colors.grey[50]!,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF9FBFD),
-        foregroundColor: const Color(0xFF173B58),
+        backgroundColor: Colors.grey[50]!,
+        foregroundColor: Colors.blueGrey[900]!,
         scrolledUnderElevation: 0,
         centerTitle: false,
         toolbarHeight: 64,
@@ -103,8 +103,8 @@ class _TasksScreenState extends State<TasksScreen> {
         child: FloatingActionButton(
           tooltip: 'New task',
           onPressed: onCreateTask,
-          backgroundColor: const Color(0xFF86CFEF),
-          foregroundColor: const Color(0xFF173B58),
+          backgroundColor: Colors.lightBlue[200]!,
+          foregroundColor: Colors.blueGrey[900]!,
           elevation: 0,
           shape: const CircleBorder(),
           child: const Icon(Icons.add, size: 32),
@@ -115,7 +115,7 @@ class _TasksScreenState extends State<TasksScreen> {
         children: [
           Text(
             DateFormat('EEEE, d MMMM').format(DateTime.now()),
-            style: const TextStyle(color: Color(0xFF506D86), fontSize: 16),
+            style: TextStyle(color: Colors.blueGrey[600]!, fontSize: 16),
           ),
           const SizedBox(height: 24),
           if (searching)
@@ -137,7 +137,7 @@ class _TasksScreenState extends State<TasksScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               decoration: BoxDecoration(
-                color: const Color(0xFFE2F4FC),
+                color: Colors.lightBlue[50]!,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
@@ -150,14 +150,14 @@ class _TasksScreenState extends State<TasksScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w500,
-                            color: const Color(0xFF173B58),
+                            color: Colors.blueGrey[900]!,
                           ),
                         ),
                       ),
                       Text(
                         '${(progress * 100).round()}%',
                         style: TextStyle(
-                          color: const Color(0xFF11678F),
+                          color: Colors.lightBlue[900]!,
                           fontSize: 18,
                           fontWeight: FontWeight.w500,
                         ),
@@ -166,7 +166,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                   const SizedBox(height: 16),
                   LinearProgressIndicator(
-                    color: const Color(0xFF11678F),
+                    color: Colors.lightBlue[900]!,
                     value: progress,
                     backgroundColor: Colors.white,
                     minHeight: 8,
@@ -184,7 +184,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     ? 'Tap + to add a task.'
                     : 'No tasks match your search.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: const Color(0xFF506D86), fontSize: 16),
+                style: TextStyle(color: Colors.blueGrey[600]!, fontSize: 16),
               ),
             ),
           for (final task in openTasks)
@@ -198,7 +198,7 @@ class _TasksScreenState extends State<TasksScreen> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF506D86),
+                  foregroundColor: Colors.blueGrey[600]!,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 2,
                     vertical: 16,

@@ -46,7 +46,7 @@ class _PriorityScreenState extends State<PriorityScreen> {
             const Spacer(),
             Text(
               group.length == 1 ? '1 task' : '${group.length} tasks',
-              style: const TextStyle(color: Color(0xFF506D86), fontSize: 15),
+              style: TextStyle(color: Colors.blueGrey[600]!, fontSize: 15),
             ),
           ],
         ),
@@ -81,10 +81,10 @@ class _PriorityScreenState extends State<PriorityScreen> {
     }
     int count = high.length + medium.length + low.length;
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FBFD),
+      backgroundColor: Colors.grey[50]!,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF9FBFD),
-        foregroundColor: const Color(0xFF173B58),
+        backgroundColor: Colors.grey[50]!,
+        foregroundColor: Colors.blueGrey[900]!,
         scrolledUnderElevation: 0,
         centerTitle: false,
         toolbarHeight: 64,
@@ -109,7 +109,7 @@ class _PriorityScreenState extends State<PriorityScreen> {
         children: [
           Text(
             count == 1 ? '1 open task' : '$count open tasks',
-            style: const TextStyle(color: Color(0xFF506D86), fontSize: 16),
+            style: TextStyle(color: Colors.blueGrey[600]!, fontSize: 16),
           ),
           const SizedBox(height: 24),
           if (searching)
@@ -135,7 +135,7 @@ class _PriorityScreenState extends State<PriorityScreen> {
                     ? 'No open tasks. Create one in Tasks.'
                     : 'No open tasks match your search.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: const Color(0xFF506D86), fontSize: 16),
+                style: TextStyle(color: Colors.blueGrey[600]!, fontSize: 16),
               ),
             ),
           if (high.isNotEmpty) priorityGroup(TaskPriority.high, high),

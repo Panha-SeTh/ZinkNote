@@ -28,7 +28,7 @@ class NoteTile extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           backgroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-          side: const BorderSide(color: Color(0xFFDCE8F1)),
+          side: BorderSide(color: Colors.blueGrey[100]!),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -40,8 +40,8 @@ class NoteTile extends StatelessWidget {
               note.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFF173B58),
+              style: TextStyle(
+                color: Colors.blueGrey[900]!,
                 fontWeight: FontWeight.w500,
                 fontSize: 20,
               ),
@@ -53,17 +53,17 @@ class NoteTile extends StatelessWidget {
                   : note.body.trim(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
-                color: Color(0xFF506D86),
+                color: Colors.blueGrey[600]!,
                 fontWeight: FontWeight.w400,
               ),
             ),
             const SizedBox(height: 12),
             Text(
               dateLabel(context),
-              style: const TextStyle(
-                color: Color(0xFF506D86),
+              style: TextStyle(
+                color: Colors.blueGrey[600]!,
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
               ),

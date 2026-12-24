@@ -69,8 +69,8 @@ class TaskTile extends StatelessWidget {
                         ? Icons.check_circle
                         : Icons.radio_button_unchecked,
                     color: task.isCompleted
-                        ? const Color(0xFF11678F)
-                        : const Color(0xFF7995AD),
+                        ? Colors.lightBlue[900]!
+                        : Colors.blueGrey[400]!,
                   ),
                 ),
                 Expanded(
@@ -87,8 +87,8 @@ class TaskTile extends StatelessWidget {
                               ? TextDecoration.lineThrough
                               : null,
                           color: task.isCompleted
-                              ? const Color(0xFF506D86)
-                              : const Color(0xFF173B58),
+                              ? Colors.blueGrey[600]!
+                              : Colors.blueGrey[900]!,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -107,9 +107,7 @@ class TaskTile extends StatelessWidget {
                                       ? 'No due date'
                                       : taskDateLabel(date),
                                   style: overdue
-                                      ? const TextStyle(
-                                          color: Color(0xFFC82F55),
-                                        )
+                                      ? TextStyle(color: Colors.pink[700]!)
                                       : null,
                                 ),
                                 if (count > 0)
@@ -119,9 +117,9 @@ class TaskTile extends StatelessWidget {
                                   ),
                               ],
                             ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
-                              color: Color(0xFF506D86),
+                              color: Colors.blueGrey[600]!,
                             ),
                           ),
                         ],
@@ -129,9 +127,12 @@ class TaskTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Icon(Icons.chevron_right, color: Color(0xFF506D86)),
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Icon(
+                    Icons.chevron_right,
+                    color: Colors.blueGrey[600]!,
+                  ),
                 ),
               ],
             ),
@@ -140,7 +141,7 @@ class TaskTile extends StatelessWidget {
         Divider(
           height: 1,
           indent: showPriority ? 40 : 0,
-          color: const Color(0xFFDCE8F1),
+          color: Colors.blueGrey[100]!,
         ),
       ],
     );

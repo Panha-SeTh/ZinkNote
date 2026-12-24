@@ -59,10 +59,10 @@ class _NotesScreenState extends State<NotesScreen> {
     }
     notes.sort((first, second) => second.updatedAt.compareTo(first.updatedAt));
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FBFD),
+      backgroundColor: Colors.grey[50]!,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF9FBFD),
-        foregroundColor: const Color(0xFF173B58),
+        backgroundColor: Colors.grey[50]!,
+        foregroundColor: Colors.blueGrey[900]!,
         scrolledUnderElevation: 0,
         centerTitle: false,
         toolbarHeight: 64,
@@ -86,8 +86,8 @@ class _NotesScreenState extends State<NotesScreen> {
         child: FloatingActionButton(
           tooltip: 'New note',
           onPressed: () => onEditNote(null),
-          backgroundColor: const Color(0xFF86CFEF),
-          foregroundColor: const Color(0xFF173B58),
+          backgroundColor: Colors.lightBlue[200]!,
+          foregroundColor: Colors.blueGrey[900]!,
           elevation: 0,
           shape: const CircleBorder(),
           child: const Icon(Icons.add, size: 32),
@@ -100,7 +100,7 @@ class _NotesScreenState extends State<NotesScreen> {
             padding: const EdgeInsets.only(left: 2),
             child: Text(
               notes.length == 1 ? '1 note' : '${notes.length} notes',
-              style: const TextStyle(color: Color(0xFF506D86), fontSize: 16),
+              style: TextStyle(color: Colors.blueGrey[600]!, fontSize: 16),
             ),
           ),
           const SizedBox(height: 24),
@@ -127,7 +127,7 @@ class _NotesScreenState extends State<NotesScreen> {
                     ? 'Tap + to start writing.'
                     : 'No notes match your search.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF506D86), fontSize: 16),
+                style: TextStyle(color: Colors.blueGrey[600]!, fontSize: 16),
               ),
             ),
           for (final note in notes)

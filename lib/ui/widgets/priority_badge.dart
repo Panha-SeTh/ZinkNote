@@ -14,12 +14,12 @@ String priorityName(TaskPriority priority) {
 
 Color priorityColor(TaskPriority priority) {
   if (priority == TaskPriority.high) {
-    return const Color(0xFFC82F55);
+    return Colors.pink[700]!;
   }
   if (priority == TaskPriority.medium) {
-    return const Color(0xFFB45300);
+    return Colors.orange[900]!;
   }
-  return const Color(0xFF11678F);
+  return Colors.lightBlue[900]!;
 }
 
 class PriorityBadge extends StatelessWidget {
