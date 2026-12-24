@@ -30,7 +30,7 @@ class _HomeState extends State<Home> {
     ];
 
     return Scaffold(
-      body: SafeArea(child: pages[selectedIndex]),
+      body: pages[selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) => setState(() => selectedIndex = index),
