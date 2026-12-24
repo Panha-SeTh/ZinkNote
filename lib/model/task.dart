@@ -22,6 +22,17 @@ class Task {
     subtasks.add(subtask);
   }
 
-  bool hasIncompleteSubtasks() =>
-      subtasks.any((subtask) => !subtask.isCompleted);
+  int get completedSubtasks {
+    int count = 0;
+    for (Subtask subtask in subtasks) {
+      if (subtask.isCompleted) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  bool hasIncompleteSubtasks() {
+    return completedSubtasks < subtasks.length;
+  }
 }

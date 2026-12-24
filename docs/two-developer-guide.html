@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zinknote • Two-developer guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9f1f6;color:#102f47;font:16px/1.5 "Segoe UI",sans-serif}
+main,nav{max-width:990px;margin:auto}nav,header,.row,.pair,.step,label{display:flex;align-items:center;gap:14px}
+nav{padding:18px;flex-wrap:wrap}nav b,header b{margin-right:auto}a{color:#11658e;text-underline-offset:4px}
+button{font:inherit;cursor:pointer;background:#102f47;color:white;border:0;border-radius:9px;padding:7px 16px}
+section{background:white;margin-bottom:24px;padding:4% 5%;border-radius:22px}header,small{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;font-weight:650;color:#476377}
+h1{font-size:clamp(29px,4vw,42px);line-height:1.13;letter-spacing:-1.4px;margin:22px 0 10px}h2{font-size:21px;margin:22px 0 8px}p{margin:8px 0 16px}
+.pair{align-items:stretch}.pair>*{flex:1;min-width:0}.box,.joint,.lane,pre{padding:15px 18px;border-radius:14px}
+.box,.lane{background:#e1f4fc}.pair>:nth-child(2){background:#efedfc;color:#342b69}.joint{text-align:center;background:#87ceec;font-weight:650}
+.box h2{margin:0 0 4px}.box p{margin:6px 0}.arrow{text-align:center;font-size:21px;color:#11658e;font-weight:bold}
+.step{padding:10px 0;border-bottom:1px solid #dce7ef;align-items:baseline}.step b{min-width:74px;color:#11658e}
+code,pre{font: .91em/1.5 Consolas,monospace}code{overflow-wrap:anywhere;color:#155577}pre{background:#f2f6f9;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.map{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;text-align:center}.map>*{padding:10px 5px;border-radius:10px;background:#e1f4fc}.map .both{grid-column:1/-1;background:#102f47;color:white}.map .task{grid-column:2/4}.map .task,.map .purple{background:#efedfc;color:#342b69}
+.map span{display:block;font-size:14px}.row{justify-content:space-between;flex-wrap:wrap}progress{accent-color:#11658e;width:145px}
+label{padding:9px 0;cursor:pointer;border-bottom:1px solid #dce7ef}input{accent-color:#11658e;width:19px;height:19px;flex:none}input:checked+span{text-decoration:line-through;color:#526c7c}
+.tip{border-left:4px solid #87ceec;padding:6px 14px;margin:14px 0;background:#f5fbfe}ul{padding-left:20px;margin:6px 0}
+@media(max-width:680px){.pair{flex-direction:column}section{border-radius:0;padding:22px 16px}nav{font-size:14px}.map{font-size:14px}.map span{font-size:12px}.map>*{overflow-wrap:anywhere}.step{gap:5px}.step b{min-width:60px}}
+@page{size:A4;margin:13mm}
+@media print{body{background:white;font-size:10.5pt;print-color-adjust:exact}nav,button,progress{display:none}section{padding:0;margin:0;break-after:page}section:last-child{break-after:auto}h1{font-size:24pt}h2{font-size:14pt;margin-top:14px}.box,.joint,pre{padding:10px}.step,label{padding:6px 0}.pair{flex-direction:row}.map>*{padding:6px}}
+</style>
+<nav><b>Zinknote</b><a href="#plan">Work split</a><a href="#flow">Flutter structure</a><a href="#git">Git &amp; testing</a><button onclick="window.print()">Print / PDF</button></nav>
+<main>
+<section id="plan">
+<header><b>Flutter Term 1</b>01 / 03</header>
+<h1>Two developers, one Zinknote app</h1>
+<p>Build one working starting point together. Then each developer can run the app, build a complete feature and test it independently.</p>
+<div class="joint">Together · Merge a runnable app with three placeholder tabs into main</div>
+<div class="pair" aria-hidden="true"><div class="arrow">↓</div><div class="arrow" style="background:none">↓</div></div>
+<div class="pair">
+<article class="box"><small>Developer A · feature/notes</small><h2>Home &amp; Notes</h2>
+<p>Own navigation, shared colors, note editing and the reusable delete dialog.</p>
+<div class="step"><b>First</b><span>List notes with NoteTile. Show an empty state and an add button.</span></div>
+<div class="step"><b>Next</b><span>Use one form to create and edit. Handle missing titles and confirm deletion.</span></div>
+<div class="step"><b>Demo</b><span>Create a note, edit it, cancel deletion, then delete it.</span></div>
+</article>
+<article class="box"><small>Developer B · feature/tasks</small><h2>Tasks &amp; Priority</h2>
+<p>Own task editing, due dates, progress, subtasks and priority grouping.</p>
+<div class="step"><b>First</b><span>List tasks with TaskTile. Create a task with a priority and optional date.</span></div>
+<div class="step"><b>Next</b><span>Add details, editing, deletion and subtask checks. Reuse TaskTile in Priority.</span></div>
+<div class="step"><b>Demo</b><span>Change a priority, complete the task and check both tabs.</span></div>
+</article>
+</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="joint">Together · Review each other’s changes and test the merged app</div>
+<h2>First session together · about 45 minutes</h2>
+<div class="step"><b>0–10 min</b><span>Both run <code>flutter pub get</code> and <code>flutter test</code>. Confirm the existing models, services and tests work on both machines.</span></div>
+<div class="step"><b>10–30 min</b><span>A shares their screen and creates <code>main.dart</code>, Home and the three placeholders. B checks the constructors on page 2 and prepares sample data. Use one shared setup branch, <code>feature/setup</code>.</span></div>
+<div class="step"><b>30–45 min</b><span>Agree on the dialog function and add a basic working version. Run <code>flutter run -d chrome</code>, switch tabs, then review and merge setup. Both pull main before branching.</span></div>
+<p class="tip"><b>Visual agreement.</b> Use sky blue <code>#87CEEC</code> with navy <code>#102F47</code> for primary buttons. Use deep blue <code>#11658E</code> with white for the active tab. Keep the other tabs light and all note cards equal in height.</p>
+</section>
+<section id="flow">
+<header><b>Flutter Term 1</b>02 / 03</header>
+<h1>Where each file belongs</h1>
+<p>Keep the existing singular <code>model/</code> and <code>service/</code> folders. Follow the course pattern of keeping each screen, form and tile together under <code>ui/</code>.</p>
+<div class="pair">
+<article class="box"><b>A · owns these files after setup</b>
+<pre>lib/
+├── main.dart
+└── ui/
+    ├── home.dart
+    ├── notes/
+    │   ├── notes_screen.dart
+    │   ├── note_form.dart
+    │   └── note_tile.dart
+    └── widgets/
+        └── confirmation_dialog.dart</pre>
+<p>Keep the shared theme in <code>main.dart</code>. B can call the dialog from day one.</p></article>
+<article class="box"><b>B · owns these files after setup</b>
+<pre>lib/ui/
+├── tasks/
+│   ├── tasks_screen.dart
+│   ├── task_form.dart
+│   ├── task_tile.dart
+│   ├── task_details.dart
+│   └── subtask_tile.dart
+├── priority/
+│   └── priority_screen.dart
+└── widgets/
+    └── priority_badge.dart</pre>
+<p>One badge widget keeps priority colors consistent across both tabs.</p></article>
+</div>
+<h2>How the screens share data</h2>
+<div class="map">
+<div class="both"><b>main.dart → Home</b><span>Home owns the selected tab and creates each service once in its State.</span></div>
+<div><b>NoteService</b><span>↓ notes</span></div><div class="task"><b>One TaskService</b><span>↙ same instance ↘</span></div>
+<div><b>NotesScreen</b><span>NoteTile → NoteForm</span></div><div class="purple"><b>TasksScreen</b><span>TaskTile → TaskDetails</span></div><div class="purple"><b>PriorityScreen</b><span>Open tasks → TaskDetails</span></div>
+<div class="both">After a successful change → onChanged() → Home calls setState() → tabs rebuild</div>
+</div>
+<h2>Agree on these calls before branching</h2>
+<pre>// Fields in Home's State, outside build()
+final notes = NoteService([]);
+final tasks = TaskService([]);
+void refresh() =&gt; setState(() {});
+
+// Recreate this list inside build() so every tab gets fresh data.
+final pages = [
+  NotesScreen(service: notes, onChanged: refresh),
+  TasksScreen(service: tasks, onChanged: refresh),
+  PriorityScreen(service: tasks, onChanged: refresh),
+];</pre>
+<p>Each screen takes its service and a <code>VoidCallback onChanged</code>. Use <code>NavigationBar</code> with <code>pages[selectedIndex]</code>. Keep form edits local until Save. Return the result with <code>Navigator.pop</code>. After awaiting a route, check <code>mounted</code> and ignore cancelled results.</p>
+<p class="tip"><b>Shared dialog</b> · <code>Future&lt;bool&gt; confirmDelete(BuildContext context, String title)</code>. Return true only for Delete. Cancel, Back and dismissal leave the item intact.</p>
+</section>
+<section id="git">
+<header><b>Flutter Term 1</b>03 / 03</header>
+<h1>Work in parallel and merge safely</h1>
+<p>Use separate clones on your own machines. Start with the merged setup and a clean working tree. Run the commands from the folder containing <code>pubspec.yaml</code>.</p>
+<div class="joint">Both · git switch main → git pull --ff-only origin main</div>
+<div class="arrow">↓</div>
+<div class="pair">
+<article class="box"><b>A · Notes</b><pre>git switch -c feature/notes</pre>
+After implementing the notes list
+<pre>git add lib/ui/notes/
+git diff --cached
+git commit -m "Show notes list"
+git push -u origin feature/notes</pre></article>
+<article class="box"><b>B · Tasks</b><pre>git switch -c feature/tasks</pre>
+After implementing the task list
+<pre>git add lib/ui/tasks/
+git diff --cached
+git commit -m "Show task list"
+git push -u origin feature/tasks</pre></article>
+</div>
+<p>These staging examples cover the first list only. Use <code>git status</code> and add any other files you intentionally changed, including tests. Run <code>flutter analyze</code> and <code>flutter test</code> before each push.</p>
+<h2>When one pull request merges first</h2>
+<p>The other developer runs these commands on their own feature branch after committing local work. If Git reports a conflict, pause, resolve it with the file owner, stage the resolved files and run <code>git merge --continue</code> before testing.</p>
+<pre>git fetch origin
+git merge origin/main
+flutter analyze
+flutter test
+git push</pre>
+<p>Review the updated pull request together. Merge when both features work. For the next piece, start a fresh branch from updated main. Coordinate changes to shared files, service signatures and <code>pubspec.yaml</code> first.</p>
+<div class="row"><h2>Test together on main</h2><div><progress value="0" max="6"></progress> <output aria-live="polite">0 / 6</output></div></div>
+<label><input type="checkbox"><span>Both pull main, run the checks above and launch the app in Chrome.</span></label>
+<label><input type="checkbox"><span>A creates a note. B checks blank titles, editing, cancelling and deleting.</span></label>
+<label><input type="checkbox"><span>B creates a task without a date. A edits the date, clears it and changes priority.</span></label>
+<label><input type="checkbox"><span>Move High to Low. Confirm the same task moves in Priority without duplication.</span></label>
+<label><input type="checkbox"><span>Try completing a task with an open subtask. Show the service error and leave progress unchanged.</span></label>
+<label><input type="checkbox"><span>Finish the subtask and task. Check progress and Priority. Reopen, then delete the task and check both tabs.</span></label>
+<p class="tip"><b>Before release.</b> Existing services hold lists in memory. Switching tabs should preserve data. Restarting the app requires storage to restore it. Plan a separate step to save and reload notes, tasks and subtasks, then test a full restart.</p>
+</section>
+</main>
+<script>
+const boxes=[...document.querySelectorAll('input')];
+function update(){const n=boxes.filter(box=>box.checked).length;
+document.querySelector('progress').value=n;
+document.querySelector('output').value=n+' / '+boxes.length}
+boxes.forEach(box=>box.addEventListener('change',update));update();
+</script>
+</html>
