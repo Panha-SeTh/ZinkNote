@@ -92,8 +92,8 @@ class _TaskDetailsState extends State<TaskDetails> {
       int remaining = task.subtasks.length - task.completedSubtasks;
       setState(() {
         warning = remaining == 1
-            ? 'Finish the remaining subtask before completing this task.'
-            : 'Finish the $remaining remaining subtasks before completing this task.';
+            ? 'Finish the last subtask first.'
+            : 'Finish the $remaining open subtasks first.';
       });
       return;
     }

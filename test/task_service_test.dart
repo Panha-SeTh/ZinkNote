@@ -12,14 +12,14 @@ void main() {
     service = TaskService(tasks);
   });
 
-  test('TS-01 task accepts no due date and keeps priority', () {
+  test('TS-01 a task can have a priority without a due date', () {
     final task = service.createTask('Assignment', priority: TaskPriority.high);
     expect(task.dueDate, isNull);
     expect(task.priority, TaskPriority.high);
     expect(tasks, [same(task)]);
   });
 
-  test('TS-02 blank task title is rejected', () {
+  test('TS-02 rejects a blank task title', () {
     expect(() => service.createTask('  '), throwsArgumentError);
     expect(tasks, isEmpty);
   });
@@ -33,14 +33,14 @@ void main() {
     expect(first.id, isNot(second.id));
   });
 
-  test('TS-04 valid subtask starts incomplete', () {
+  test('TS-04 new subtasks start incomplete', () {
     final task = service.createTask('Task');
     final subtask = service.addSubtask(task.id, 'Step 1');
     expect(subtask.isCompleted, isFalse);
     expect(task.subtasks, [same(subtask)]);
   });
 
-  test('TS-05 blank subtask title is rejected', () {
+  test('TS-05 rejects a blank subtask title', () {
     final task = service.createTask('Task');
     expect(() => service.addSubtask(task.id, ' '), throwsArgumentError);
     expect(task.subtasks, isEmpty);
@@ -55,7 +55,7 @@ void main() {
     expect(subtask.isCompleted, isFalse);
   });
 
-  test('TS-07 missing subtask ID preserves current statuses', () {
+  test('TS-07 an unknown ID leaves the subtask unchanged', () {
     final task = service.createTask('Task');
     final subtask = service.addSubtask(task.id, 'Step 1');
     expect(
@@ -90,7 +90,7 @@ void main() {
     expect(task.isCompleted, isFalse);
   });
 
-  test('TS-11 yesterday is overdue when task is incomplete', () {
+  test('TS-11 an open task due yesterday is overdue', () {
     final task = service.createTask(
       'Task',
       dueDate: DateTime(2026, 11, 14, 23, 50),
@@ -98,7 +98,7 @@ void main() {
     expect(service.isOverdue(task, DateTime(2026, 11, 15, 0, 1)), isTrue);
   });
 
-  test('TS-12 due today, no date, or completed is not overdue', () {
+  test('TS-12 only open tasks with a past due date count as overdue', () {
     final today = DateTime(2026, 11, 15, 10);
     final dueToday = service.createTask(
       'Due today',
@@ -115,7 +115,7 @@ void main() {
     expect(service.isOverdue(completed, today), isFalse);
   });
 
-  test('TS-13 a completed task can gain a new incomplete subtask', () {
+  test('TS-13 adding a subtask keeps a completed task closed', () {
     final task = service.createTask('Task');
     service.setTaskCompleted(task.id, true);
     final subtask = service.addSubtask(task.id, 'New');
@@ -124,7 +124,7 @@ void main() {
     expect(task.isCompleted, isTrue);
   });
 
-  test('TS-14 reopening a subtask changes only the selected subtask', () {
+  test('TS-14 reopening a subtask leaves its parent and sibling done', () {
     final task = service.createTask('Task');
     final subtask = service.addSubtask(task.id, 'Step');
     final other = service.addSubtask(task.id, 'Another step');
@@ -208,7 +208,7 @@ void main() {
     expect(tasks, [same(retained), same(replacement)]);
   });
 
-  test('only unfinished tasks in priority and date order', () {
+  test('sorts open tasks by priority, then by due date', () {
     final low = Task(
       id: 'low',
       title: 'Low',
@@ -239,7 +239,7 @@ void main() {
     expect(service.getPriorityTasks(), [earlierHigh, laterHigh, medium, low]);
   });
 
-  test('undated tasks are last and empty list is safe', () {
+  test('lists dated tasks first within the same priority', () {
     expect(service.getPriorityTasks(), isEmpty);
     final noDate = Task(
       id: 'undated',

@@ -11,18 +11,18 @@ void main() {
     service = NoteService(notes);
   });
 
-  test('note can have empty body and is stored in the list', () {
+  test('saves a note with just a title', () {
     final note = service.createNote('Lecture 1');
     expect(note.body, isEmpty);
     expect(notes.single, same(note));
   });
 
-  test('blank note title is rejected', () {
+  test('rejects a blank note title', () {
     expect(() => service.createNote('\t '), throwsArgumentError);
     expect(notes, isEmpty);
   });
 
-  test('updating note changes content and update time', () {
+  test('editing a note updates its text and timestamp', () {
     final note = service.createNote('First', body: 'Old');
     final oldUpdatedAt = note.updatedAt;
     final updated = service.updateNote(note.id, 'Second', body: 'New');
@@ -32,27 +32,27 @@ void main() {
     expect(note.updatedAt.isAfter(oldUpdatedAt), isTrue);
   });
 
-  test('unknown note ID leaves existing note unchanged', () {
+  test('editing a missing note leaves other notes alone', () {
     final note = service.createNote('Original');
     expect(() => service.updateNote('absent', 'Replacement'), throwsStateError);
     expect(note.title, 'Original');
     expect(notes.length, 1);
   });
 
-  test('deleting selected note leaves other notes', () {
+  test('deletes only the selected note', () {
     final n1 = service.createNote('A');
     final n2 = service.createNote('B');
     service.deleteNote(n1.id);
     expect(notes, [same(n2)]);
   });
 
-  test('unknown note cannot delete another note', () {
+  test('deleting a missing note leaves the list unchanged', () {
     final note = service.createNote('Keep');
     expect(() => service.deleteNote('absent'), throwsStateError);
     expect(notes, [same(note)]);
   });
 
-  test('blank edit preserves title and body', () {
+  test('a blank title leaves the original note unchanged', () {
     final note = service.createNote('Original', body: 'Keep');
     expect(() => service.updateNote(note.id, ' '), throwsArgumentError);
     expect(note.title, 'Original');

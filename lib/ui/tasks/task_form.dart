@@ -55,7 +55,7 @@ class _TaskFormState extends State<TaskForm> {
   void onSaveTask() {
     if (title.text.trim().isEmpty) {
       setState(() {
-        error = 'Enter a title to save this task.';
+        error = 'Enter a task title.';
       });
       return;
     }

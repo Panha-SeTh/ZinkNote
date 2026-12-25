@@ -39,7 +39,7 @@ class _NoteFormState extends State<NoteForm> {
 
   void onSaveNote({bool compose = false}) {
     if (title.text.trim().isEmpty) {
-      showPrompt(context, 'Title required', 'Enter a title to save this note.');
+      showPrompt(context, 'Missing title', 'Give your note a title.');
       return;
     }
     if (currentNote == null) {
@@ -137,7 +137,7 @@ class _NoteFormState extends State<NoteForm> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Save and write another note',
+                  tooltip: 'Save and start a new note',
                   onPressed: () => onSaveNote(compose: true),
                   icon: Icon(Icons.edit_square, color: Colors.lightBlue[900]!),
                 ),

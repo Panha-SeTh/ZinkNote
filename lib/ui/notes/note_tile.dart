@@ -48,9 +48,7 @@ class NoteTile extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             Text(
-              note.body.trim().isEmpty
-                  ? 'No additional text'
-                  : note.body.trim(),
+              note.body.trim().isEmpty ? 'No text' : note.body.trim(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

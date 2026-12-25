@@ -32,10 +32,9 @@ Future<bool> confirmDelete(
   String title, {
   String? item,
 }) async {
-  String message = 'You will lose this draft.';
-  if (item != null) {
-    message = 'Delete "$item" permanently?';
-  }
+  final message = item == null
+      ? "You can't recover this draft."
+      : 'This permanently deletes "$item".';
   bool? result = await showDialog<bool>(
     context: context,
     builder: (BuildContext context) {
@@ -58,7 +57,7 @@ Future<bool> confirmDelete(
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: Text('Delete'),
+            child: Text(item == null ? 'Discard' : 'Delete'),
           ),
         ],
       );

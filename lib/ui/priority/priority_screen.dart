@@ -132,7 +132,7 @@ class _PriorityScreenState extends State<PriorityScreen> {
               padding: const EdgeInsets.symmetric(vertical: 58),
               child: Text(
                 query.isEmpty
-                    ? 'No open tasks. Create one in Tasks.'
+                    ? 'Go to Tasks and tap + to add a task.'
                     : 'No open tasks match your search.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.blueGrey[600]!, fontSize: 16),
